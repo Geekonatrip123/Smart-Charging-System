@@ -6,6 +6,50 @@ from oadr30.scheduler import EventScheduler
 from oadr30.values_map import ValuesMap
 import json, time, traceback
 
+def get_events(events_obj):
+    """
+    Returns a list of event dictionaries from the events object.
+    
+    Parameters:
+    - events_obj: The events object from the price server
+    
+    Returns:
+    - List of event dictionaries containing event data
+    """
+    # Based on the printout, it seems events is already a list of dictionaries
+    # So we can simply return it as is
+    if hasattr(events_obj, 'num_events'):
+        # If events_obj has a built-in method to get events, use it
+        return events_obj.events  # Assuming there's an 'events' property or method
+    else:
+        # Otherwise, just return the object if it's already a list
+        return events_obj
+
+
+def modify_events(events):
+    """
+    Modify specific aspects of the events data before sending to VTN.
+    
+    Parameters:
+    - events: The events object from the price server
+    """
+    # Get events in a way that works with your actual structure
+    events_list = events
+    
+    # Process each event
+    for event in events_list:
+        # Modify program ID
+        event['programID'] = 'a20354f7-a4fe-ee11-aaf0-002248c1ffa5'
+        
+        # Scale all price values by a factor
+        for interval in event['intervals']:
+            for payload in interval['payloads']:
+                if payload['type'] == 'PRICE':
+                    payload['values'][0] *= 1.1  # Increase prices by 10%
+    
+    return events_list
+
+
 def scheduler_callback(segment:ValuesMap):
     print(segment)
 
@@ -20,11 +64,20 @@ def main():
         # Get events from Olivine price server
         client = PriceServerClient(OlivinePriceServer.getUrl('hourly', 'fall', 'price'))
         events = client.getEvents()
-        
+
+        print("Before is ",events)
+
+        modify_events(events) # In case you want to update prices, schedule etc which you receive Olivine url, then modify the modify_events function according to your need. We can also implement terminal input.
+
+
+        print("After is",events)
+
         client = PriceServerClient(OlivinePriceServer.getUrl('hourly', 'fall', 'ghg'))
         ghgEvents = client.getEvents()
         
         events.appendEvents(ghgEvents)  # combine them
+
+        # print(events)
         
         # Connect to your local VTN server
         base_url = "http://localhost:3000"
