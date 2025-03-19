@@ -55,7 +55,7 @@ class ReportPayloadDescriptor(dict):
         except Exception as ex:
             raise Oadr3LoggedException('critical', "exception in ReportPayloadDescriptor Init", True)
 
-    def getPaylaodType(self)->str:
+    def getPayloadType(self)->str:
         try:
             return self['payloadType']
         except Exception as ex:

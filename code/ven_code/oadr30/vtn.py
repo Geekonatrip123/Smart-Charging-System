@@ -220,7 +220,7 @@ class VTNOps():
         try:
             url = self.base_url + OADR3_PROGRAM_BASE_URL
             url = f"{url}/{program_id}"
-            response = self.__send_request__('GET', url) 
+            response = self.__send_request__('GET', url)
             if response.status_code != HTTPStatus.OK:
                 oadr3_log_error(f"failed getting program {program_id}")
                 return None
@@ -272,7 +272,7 @@ class VTNOps():
                 programId=event.getProgramId()
                 if not programId:
                     continue
-                programId='0' #programId[0:8]
+                #programId='0' #programId[0:8]
                 program = self.get_program(programId)
                 if not program:
                     oadr3_log_warning(f"creating program {programId}")
