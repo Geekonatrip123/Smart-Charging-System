@@ -19,6 +19,9 @@ import com.sap.charging.util.SortableElement;
 import com.sap.charging.util.TimeUtil;
 import com.sap.charging.util.Util;
 
+import static java.lang.Math.max;
+import static java.lang.Math.min;
+
 public class StrategyAlgorithmicChargeScheduler implements Loggable {
 
 	public int getVerbosity() {
@@ -233,7 +236,7 @@ public class StrategyAlgorithmicChargeScheduler implements Loggable {
 		
 		
 		BatterySim sim = BatterySim.createBatterySimFromCar(car);
-		double maxCurrentStatic = Math.min(car.sumUsedPhases*chargingStation.fusePhase1, car.sumUsedPhases*car.maxCurrent);
+		double maxCurrentStatic = min(car.sumUsedPhases*chargingStation.fusePhase1, car.sumUsedPhases*car.maxCurrent);
 		
 		// First, simulate until start of interval and record result
 		sim.simulate(currentTimeSeconds, intervalSecondsStart, car, maxCurrentStatic);
@@ -341,7 +344,7 @@ public class StrategyAlgorithmicChargeScheduler implements Loggable {
 		double[] currentPlan = car.getCurrentPlan();
 		BatterySim batterySim = (isNonlinearChargingRecognized()) ? BatterySim.createBatterySimFromCar(car) : null;
 		
-		double maxCurrentPerPhaseStatic = Math.min(chargingStation.fusePhase1, car.maxCurrentPerPhase);
+		double maxCurrentPerPhaseStatic = min(chargingStation.fusePhase1, car.maxCurrentPerPhase);
 		double maxCurrentStatic = car.sumUsedPhases * maxCurrentPerPhaseStatic;
 		
 		
@@ -354,13 +357,13 @@ public class StrategyAlgorithmicChargeScheduler implements Loggable {
 		for (SortableElement<Integer> element : sortedEnergyPrices) {
 			boolean breakAfterThis = false;
 			int k = element.index;
-			int timeslotStartSeconds = Math.max(currentTimeSeconds, TimeUtil.getSecondsFromTimeslot(k)); // If we call fillChargingPlan() in middle of timeslot, only use part of timeslot
+			int timeslotStartSeconds = max(currentTimeSeconds, TimeUtil.getSecondsFromTimeslot(k)); // If we call fillChargingPlan() in middle of timeslot, only use part of timeslot
 			int timeslotEndSeconds = TimeUtil.getSecondsFromTimeslot(k+1);
 			
 			// originally planned capacity in this timeslot
 			double originalPlannedTimeslotCurrent = currentPlan[k] >= 0 ? currentPlan[k] : 0;
 			double originalPlannedTimeslotCapacity = getPlannedCapacity(chargingStation, car, currentTimeSeconds, timeslotStartSeconds, timeslotEndSeconds); 
-			double originalPlannedCapacity = getPlannedCapacity(chargingStation, car, currentTimeSeconds, timeslotStartSeconds, Math.max(timeslotEndSeconds, car.timestampDeparture.toSecondOfDay())); 
+			double originalPlannedCapacity = getPlannedCapacity(chargingStation, car, currentTimeSeconds, timeslotStartSeconds, max(timeslotEndSeconds, car.timestampDeparture.toSecondOfDay()));
 			
 			
 			double maxCurrentPerPhase;
@@ -442,7 +445,7 @@ public class StrategyAlgorithmicChargeScheduler implements Loggable {
 					
 				}
 				
-				maxCurrentPerPhase = Math.min(maxCurrentPerPhase, maxCurrentPerPhaseSimBackwards);
+				maxCurrentPerPhase = min(maxCurrentPerPhase, maxCurrentPerPhaseSimBackwards);
 				
 				
 				// Problem: Linear approximation can lead to later timeslots charging less than what was previously doable
@@ -454,6 +457,7 @@ public class StrategyAlgorithmicChargeScheduler implements Loggable {
 				
 				
 			}
+			maxCurrentPerPhase = min(maxCurrentPerPhase,max(car.minCurrentPerPhase,strategy.plimits.getMaxPhaseCurrent(k)));
 			
 			if (desiredCapacity > 1e-8 && currentPlan[k] != maxCurrentPerPhase) {
 			
@@ -461,7 +465,7 @@ public class StrategyAlgorithmicChargeScheduler implements Loggable {
 				if (isNonlinearChargingRecognized() == false) {
 					// If linear charging: This statement fills up the last slot (dont use max current but spread it out over 15 mins)
 					double sumUsedPhases = this.getSumUsedPhases(chargingStation, car); 
-					currentPlan[k] = Math.min(maxCurrentPerPhase, this.getCurrentToFillTimeslot_linear(desiredCapacity, sumUsedPhases, timeslotStartSeconds, timeslotEndSeconds, originalPlannedTimeslotCurrent)); 
+					currentPlan[k] = min(maxCurrentPerPhase, this.getCurrentToFillTimeslot_linear(desiredCapacity, sumUsedPhases, timeslotStartSeconds, timeslotEndSeconds, originalPlannedTimeslotCurrent));
 				}
 				else {
 					// In nonlinear charging, the "filling up" is done during simulation
@@ -478,7 +482,7 @@ public class StrategyAlgorithmicChargeScheduler implements Loggable {
 				// After update of chargePlan, how many chargedAh did we gain?
 				// DesiredcapacityChange: All later timeslots must also be taken into account as changes here may affect timeslots later on
 				//double newPlannedTimeslotCapacity = getPlannedCapacity(chargingStation, car, currentTimeSeconds, timeslotStartSeconds, timeslotEndSeconds);
-				double newPlannedCapacity = getPlannedCapacity(chargingStation, car, currentTimeSeconds, timeslotStartSeconds,  Math.max(timeslotEndSeconds, car.timestampDeparture.toSecondOfDay()));
+				double newPlannedCapacity = getPlannedCapacity(chargingStation, car, currentTimeSeconds, timeslotStartSeconds,  max(timeslotEndSeconds, car.timestampDeparture.toSecondOfDay()));
 				double desiredCapacityChange = newPlannedCapacity - originalPlannedCapacity;
 				
 				

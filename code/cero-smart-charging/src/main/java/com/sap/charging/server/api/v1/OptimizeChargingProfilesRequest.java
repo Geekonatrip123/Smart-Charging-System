@@ -11,13 +11,15 @@ public class OptimizeChargingProfilesRequest {
 	public StateStore state; 
 	public EventStore event; 
 	public Integer verbosity;
-	public OptimizerSettings optimizerSettings; 
+	public OptimizerSettings optimizerSettings;
+	public PriceSettings priceSettings;
 	
 	@JsonCreator
 	public OptimizeChargingProfilesRequest(
 			@JsonProperty(value="state", required=true) StateStore state,
 			@JsonProperty(value="event", required=true) EventStore event,
 			@JsonProperty(value="optimizerSettings") OptimizerSettings optimizerSettings,
+			@JsonProperty(value="priceMapping") PriceSettings priceSettings,
 			@JsonProperty(value="verbosity") Integer verbosity
 			) {
 		this.state = state; 
@@ -31,6 +33,11 @@ public class OptimizeChargingProfilesRequest {
 			this.optimizerSettings = optimizerSettings;
 		} else {
 			this.optimizerSettings = OptimizerSettings.getDefaultOptimizerSettings();
+		}
+		if (priceSettings != null){
+			this.priceSettings = priceSettings;
+		} else {
+			this.priceSettings = PriceSettings.getDefaultPriceSettings();
 		}
 	}
 	

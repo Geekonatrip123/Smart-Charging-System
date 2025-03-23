@@ -21,6 +21,7 @@ import com.sap.charging.realTime.model.CarAssignment;
 import com.sap.charging.realTime.model.forecasting.departure.CarDepartureForecast;
 import com.sap.charging.realTime.util.TimeslotSorter;
 import com.sap.charging.realTime.util.TimeslotSortingCriteria;
+import com.sap.charging.server.api.v1.PricePowerLimits;
 import com.sap.charging.sim.eval.Validation;
 import com.sap.charging.sim.eval.exception.FuseTreeException;
 import com.sap.charging.util.SortableElement;
@@ -33,14 +34,14 @@ public class StrategyAlgorithmic extends Strategy {
 	private final DayaheadSchedule schedule;
 	private boolean recognizeNonlinearCharging = false; // Do we assume cars charge linearly (always with max current) or CCCV (exponential falloff at high SoC)? 
 	private boolean reoptimizeOnStillAvailableAfterExpectedDepartureTimeslot = true; // for legacy code: previously, on last timestamp if currentTimeslot >= timeslotDeparture, car was reoptimized one last time
-	
+	public PricePowerLimits plimits;
 	// For legacy code: Previously, if a car is rescheduled, we assign 0A to the violated timeslot instead of the maximum possible amount
 	// Example: 32A assigned and we are 14A over allowed. Reduce by 14A instead of by 32A
 	// Default setting true, to be backwards compatible
 	private boolean rescheduleCarsWith0A = true;  
 	
 	private final StrategyAlgorithmicChargeScheduler scheduler;
-	
+
 	public StrategyAlgorithmic() {
 		this(CarDepartureForecast.getDefaultCarDepartureForecast(), null);
 	}
@@ -59,7 +60,9 @@ public class StrategyAlgorithmic extends Strategy {
 		this.scheduler = new StrategyAlgorithmicChargeScheduler(this);
 	}
 	
-	
+	public void setPricePowerLimits(PricePowerLimits ppl){
+		plimits = ppl;
+	}
 	
 	/****************************
 	 * Prioritization methods: How should EVs be compared and prioritized?
@@ -793,7 +796,7 @@ public class StrategyAlgorithmic extends Strategy {
 			// Always reoptimize
 			if (car.isFullyCharged() == false) {
 				scheduler.fillChargingPlanToMinSoC(state, currentK, state.energyPriceHistory.getNTimeslots(), car, chargingStation, state.currentTimeSeconds);
-				scheduler.fillChargingPlanByCost(state, currentK, state.energyPriceHistory.getNTimeslots(), car, chargingStation, state.currentTimeSeconds);
+			scheduler.fillChargingPlanByCost(state, currentK, state.energyPriceHistory.getNTimeslots(), car, chargingStation, state.currentTimeSeconds);
 			}
 			
 			// Always reoptimize for nonlinear processes (frees up more infrastructure capacity):

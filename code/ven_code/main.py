@@ -134,4 +134,4 @@ print(get_prices("21-03-2025"))
 
 # start server
 if __name__ == '__main__':
-   app.run()
+   app.run(host="0.0.0.0",port=3000)

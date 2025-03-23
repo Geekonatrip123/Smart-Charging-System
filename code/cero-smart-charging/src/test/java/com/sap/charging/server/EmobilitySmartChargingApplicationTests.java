@@ -82,7 +82,7 @@ class EmobilitySmartChargingApplicationTests extends SimulationUnitTest {
 		
 		StateStore state = new StateStore(currentTimeSeconds, null, chargingStations, 100.0, dataSim.getCars(), dataSim.getEnergyPriceHistory(), carAssignments);
 		
-		OptimizeChargingProfilesRequest request = new OptimizeChargingProfilesRequest(state, event, null, 0); 
+		OptimizeChargingProfilesRequest request = new OptimizeChargingProfilesRequest(state, event, null, null, 0);
 		
 		HttpHeaders headers = new HttpHeaders();
 		//headers.add("Authorization", "Basic dXNlcjE6QkU0a3BUWkhrQ3BNTVZqMzh6cGo=");
