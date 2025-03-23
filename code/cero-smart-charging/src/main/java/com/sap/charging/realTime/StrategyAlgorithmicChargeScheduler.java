@@ -457,6 +457,9 @@ public class StrategyAlgorithmicChargeScheduler implements Loggable {
 				
 				
 			}
+
+			//IMPORTANT: This line sets limits due to pricing. however it wont be lesser than minCurrentPerPhase.
+
 			maxCurrentPerPhase = min(maxCurrentPerPhase,max(car.minCurrentPerPhase,strategy.plimits.getMaxPhaseCurrent(k)));
 			
 			if (desiredCapacity > 1e-8 && currentPlan[k] != maxCurrentPerPhase) {

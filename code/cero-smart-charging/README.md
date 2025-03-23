@@ -1,7 +1,52 @@
-# emobility-smart-charging
+# Smart Charging (optimizer)
 
-[![Build Status](https://travis-ci.com/SAP/emobility-smart-charging.svg?branch=master)](https://travis-ci.com/SAP/emobility-smart-charging)
-[![REUSE status](https://api.reuse.software/badge/github.com/SAP/emobility-smart-charging)](https://api.reuse.software/info/github.com/SAP/emobility-smart-charging)
+
+## Sample Post Request
+```{
+
+	"state": {
+		"currentTimeSeconds": 1200,
+		"chargingStations": [{
+			"id": 4,
+			"fusePhase1": 40,
+  			"fusePhase2": 40,
+			"fusePhase3": 40
+		}],
+		"cars": [{
+			"id": 3,
+			"carType": "BEV", 
+  			"minCurrent": 15,
+			"minCurrentPerPhase": 5,
+			"maxCurrent": 126,
+			"maxCurrentPerPhase": 42,
+			"canLoadPhase1": 1,
+			"canLoadPhase2": 1,
+			"canLoadPhase3": 1,
+			"maxCapacity": 100,
+			"minLoadingState": 100,
+			"startCapacity": 10,
+			"timestampArrival": 0
+		}],
+		"carAssignments": [{
+			"carID": 3,
+			"chargingStationID": 4
+		}], 
+		"maximumSiteLimitKW": 100
+	},
+	"event": {
+		"eventType": "Reoptimize"
+	}, 
+"priceSettings": {
+  "priceServerUrl": "http://localhost:3000",
+  "ranges": [
+    {"startPrice": 10, "maxKW": 13},
+    {"startPrice": 15, "maxKW": 8}
+  ]
+}
+}
+
+```
+
 
 ## Contents:
 1. [Description](#description)

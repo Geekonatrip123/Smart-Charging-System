@@ -19,7 +19,7 @@ public class OptimizeChargingProfilesRequest {
 			@JsonProperty(value="state", required=true) StateStore state,
 			@JsonProperty(value="event", required=true) EventStore event,
 			@JsonProperty(value="optimizerSettings") OptimizerSettings optimizerSettings,
-			@JsonProperty(value="priceMapping") PriceSettings priceSettings,
+			@JsonProperty(value="priceSettings") PriceSettings priceSettings,
 			@JsonProperty(value="verbosity") Integer verbosity
 			) {
 		this.state = state; 
