@@ -27,5 +27,21 @@ cero-smart-charging(optimizer): This is the component to which our client's soft
 6. Find the jar (java executable package) in the target folder. Use the command `java -jar JARFILE_NAME.jar` to run it.
 [Alternatively (requires maven)] Just run `mvn spring-boot:run` 
 
+## How do I see it work?
+You will need access to the client's demo website. Please contact and ask for that.<br>
+1. Login
+2. Navigate to Integrations page
+3. Open smart charging
+4. Paste the url of your optimizer
+Note: This optimizer must be accessible on the public intranet. [Use VM or a simple tool like ngrok].
+5. Now when you start a charging session, the session plans are automatically optimized.
+
+(or)
+
+1. Navigate to cero-smart-charging, open the postman folder.
+2. Use postman or httpie software (both request files are in the `postman` folder) to send requests and see our software in action, play with the values.
+3. To edit the price values you must use the OpenADR protocol and send prices to your VTN server, you could also tinker with our main.py and alter responses and add new price entries.
+
+
 # Deploying
 - Simply put the whole stack onto a EC2 or similar vm instance. create services for VEN client and optimizer. VTN server anyway runs on docker so a `docker compose up -d` is enough. (Configure docker to restart containers on machine reboot).
