@@ -34,7 +34,7 @@ public class StrategyAlgorithmic extends Strategy {
 	private final DayaheadSchedule schedule;
 	private boolean recognizeNonlinearCharging = false; // Do we assume cars charge linearly (always with max current) or CCCV (exponential falloff at high SoC)? 
 	private boolean reoptimizeOnStillAvailableAfterExpectedDepartureTimeslot = true; // for legacy code: previously, on last timestamp if currentTimeslot >= timeslotDeparture, car was reoptimized one last time
-	public PricePowerLimits plimits;
+	public PricePowerLimits plimits = new PricePowerLimits();
 	// For legacy code: Previously, if a car is rescheduled, we assign 0A to the violated timeslot instead of the maximum possible amount
 	// Example: 32A assigned and we are 14A over allowed. Reduce by 14A instead of by 32A
 	// Default setting true, to be backwards compatible
@@ -47,6 +47,7 @@ public class StrategyAlgorithmic extends Strategy {
 	}
 	
 	public StrategyAlgorithmic(CarDepartureForecast carDepartureForecast) {
+
 		this(carDepartureForecast, null);
 	}
 	
@@ -57,6 +58,7 @@ public class StrategyAlgorithmic extends Strategy {
 	public StrategyAlgorithmic(CarDepartureForecast carDepartureForecast, DayaheadSchedule schedule) {
 		this.carDepartureForecast = carDepartureForecast;
 		this.schedule = schedule;
+		plimits = new PricePowerLimits();
 		this.scheduler = new StrategyAlgorithmicChargeScheduler(this);
 	}
 	

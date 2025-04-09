@@ -35,6 +35,14 @@ public class PricePowerLimits
         this.slots = slots;
         System.out.println("PricePowerLimits: " + Arrays.toString(maxKWLimits) + " slots, " + Arrays.toString(fuseLimits) + " fuse limits");
     }
+    public PricePowerLimits(){
+        fuseLimits = new double[96];
+        maxKWLimits = new double[96];
+        for (int i = 0; i < 96; i++) {
+            maxKWLimits[i] = Double.POSITIVE_INFINITY; // Assign infinity by default
+            fuseLimits[i] = Double.POSITIVE_INFINITY;
+        }
+    }
     public double getMaxPhaseCurrent(int slot){
         if(slot<0||slot>=slots)
             return Double.POSITIVE_INFINITY;
