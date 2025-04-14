@@ -7,11 +7,11 @@ import static java.lang.Math.max;
 
 public class PriceRange {
     public double startPrice;
-    public double maxKW;
+    public double maxCurrent;
     @JsonCreator
-    public PriceRange(@JsonProperty(value = "startPrice",required = true) double startPrice, @JsonProperty(value = "maxKW",required = true) double maxKW) {
+    public PriceRange(@JsonProperty(value = "startPrice",required = true) double startPrice, @JsonProperty(value = "maxCurrent",required = true) double maxCurrent) {
         this.startPrice = startPrice;
-        this.maxKW = max(maxKW,0);
+        this.maxCurrent = max(maxCurrent,0);
     }
 }
 

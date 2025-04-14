@@ -2,7 +2,7 @@ package com.sap.charging.server.api.v1;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import jdk.internal.org.jline.utils.Log;
+
 
 import java.util.Arrays;
 import java.util.List;
@@ -20,7 +20,7 @@ public class PriceSettings {
             // Extend the last price to 0 if the last price's startPrice is greater than 0
             PriceRange lastRange = ranges.get(ranges.size() - 1);
             if (lastRange.startPrice > 0) {
-                ranges.add(new PriceRange(0, lastRange.maxKW));
+                ranges.add(new PriceRange(0, lastRange.maxCurrent));
             }
         }
         // if last price greater than 0, then extend the same maxKW to 0

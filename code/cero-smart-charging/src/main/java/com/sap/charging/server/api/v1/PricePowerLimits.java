@@ -10,42 +10,33 @@ import java.util.List;
 public class PricePowerLimits
 {
     private static final Logger log = LoggerFactory.getLogger(PricePowerLimits.class);
-    public double[] fuseLimits;
-    public double[] maxKWLimits;
+    public double[] phaseLimits;
     private int slots;
     public PricePowerLimits(PriceSettings ps, List<Double> actualPrices, int slots){
-        fuseLimits = new double[slots];
-        maxKWLimits = new double[slots];
+        phaseLimits = new double[slots];
         for (int i = 0; i < slots; i++) {
-            maxKWLimits[i] = Double.POSITIVE_INFINITY; // Assign infinity by default
-            fuseLimits[i] = Double.POSITIVE_INFINITY;
+            phaseLimits[i] = Double.POSITIVE_INFINITY;
         }
         for(int i=0;i<Math.min(actualPrices.size(),slots);i++){
             double price = actualPrices.get(i);
             for(PriceRange pr: ps.ranges){
                 if(price > pr.startPrice){
-                    maxKWLimits[i] = pr.maxKW;
+                   phaseLimits[i] = pr.maxCurrent/3; // assuming 3 phases for now, can be changed later.
                     break;
                 }
             }
         }
-        for(int i=0;i<slots;i++){
-            fuseLimits[i] = EnergyUtil.calculateIFromP(maxKWLimits[i],3);
-        }
         this.slots = slots;
-        System.out.println("PricePowerLimits: " + Arrays.toString(maxKWLimits) + " slots, " + Arrays.toString(fuseLimits) + " fuse limits");
     }
     public PricePowerLimits(){
-        fuseLimits = new double[96];
-        maxKWLimits = new double[96];
+        phaseLimits = new double[96];
         for (int i = 0; i < 96; i++) {
-            maxKWLimits[i] = Double.POSITIVE_INFINITY; // Assign infinity by default
-            fuseLimits[i] = Double.POSITIVE_INFINITY;
+            phaseLimits[i] = Double.POSITIVE_INFINITY;
         }
     }
     public double getMaxPhaseCurrent(int slot){
         if(slot<0||slot>=slots)
             return Double.POSITIVE_INFINITY;
-        return fuseLimits[slot];
+        return phaseLimits[slot];
     }
 }
