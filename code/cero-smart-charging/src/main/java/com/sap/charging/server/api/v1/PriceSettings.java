@@ -32,10 +32,10 @@ public class PriceSettings {
     public static PriceSettings getDefaultPriceSettings() {
         return new PriceSettings(
                 Arrays.asList(
-                        new PriceRange(0, 100),
-                        new PriceRange(10, 9),
-                        new PriceRange(15, 7),
-                        new PriceRange(20, 5)
+                        new PriceRange(0, 40),
+                        new PriceRange(10, 30),
+                        new PriceRange(15, 25),
+                        new PriceRange(20, 20)
                 ),
                 "http://localhost:3000"
         );
